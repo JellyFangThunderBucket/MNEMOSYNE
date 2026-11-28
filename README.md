@@ -1,6 +1,6 @@
 # MNEMOSYNE
 
-Local-first conversation archive and inspection environment. Experimental v0.5.5.
+I kept forgetting to get the confirmation email from OpenAI to export my conversations in ChatGPT, and it got annoying, so this is my solution to that problem for myself
 
 ## Features
 

@@ -1,0 +1,25 @@
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+import re
+ext=Path(__file__).resolve().parents[1]/'extension'
+html=re.sub(r'<script[^>]*></script>','',(ext/'archive.html').read_text()).replace('<link rel="stylesheet" href="archive.css">','').replace('<link rel="stylesheet" href="themes.css">','').replace('<link rel="stylesheet" href="atlas.css">','')
+with sync_playwright() as p:
+ b=p.chromium.launch(executable_path='/usr/bin/chromium',headless=True,args=['--no-sandbox'])
+ page=b.new_page(viewport={'width':390,'height':844});errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+ page.set_content(html);page.add_style_tag(content=(ext/'archive.css').read_text());page.add_style_tag(content=(ext/'themes.css').read_text())
+ for script in ['core.js','search.js','inspector.js','advanced.js','atlas.js']:page.add_script_tag(content=(ext/script).read_text())
+ page.add_script_tag(content='''const fixture={id:'one',title:"God's Need for Humans",create_time:'2026-07-10',update_time:'2026-09-04',current_node:'b',mapping:{a:{id:'a',parent:null,children:['b','c'],message:{id:'a',author:{role:'user'},content:{parts:['Grace and faith','```python\\nprint(42)\\n```',{asset_pointer:'file://image',content_type:'image_asset_pointer'}]}}},b:{id:'b',parent:'a',children:[],message:{id:'b',author:{role:'assistant'},content:{parts:['Mercy https://example.com']}}},c:{id:'c',parent:'a',children:[],message:{id:'c',author:{role:'assistant'},content:{parts:['Alternate response']}}}}};const store=new Map(),cat=[{id:'two',meta:{title:'Other chat',create_time:'2026-08-01'}}];const DB={key:(a,id)=>a+'|'+id,all:async(s)=>s==='settings'?[{key:'account:fixture',account:'fixture',label:'Fixture'}]:s==='summaries'?[MN.summary(fixture,{})]:s==='catalog'?cat:[],get:async(s,k)=>s==='records'?{id:'one',raw:fixture,meta:{}}:store.get(k),put:async(s,v)=>store.set(v.key,v),putMany:async(s,v)=>cat.push(...v)};''')
+ page.add_script_tag(content=(ext/'archive.js').read_text());page.add_script_tag(content=(ext/'workspace.js').read_text());page.wait_for_function("document.querySelector('#resultCount').textContent.includes('2 MATCHES')")
+ page.evaluate("()=>{connected='fixture';busy(false);rpc=async(op,opts)=>{if(op!=='search')throw Error('unexpected network');return {items:[{conversation_id:'remote',title:'Remote match',payload:{snippet:'needle'}}]}};}")
+ page.locator('#search').fill('role:user grace has:code');assert '1 MATCHES' in page.locator('#resultCount').inner_text()
+ page.locator('.entry').click();page.locator('#inspectTabs').get_by_text('Source',exact=True).click();assert 'Grace and faith' in page.locator('#inspectExtra').inner_text();assert page.locator('#md').is_visible() and not page.locator('.inspect-toolbar').is_visible()
+ page.locator('#inspectTabs').get_by_text('JSON',exact=True).click();assert page.locator('#raw').is_visible() and page.locator('#raw').count()==1 and page.locator('#inspectExtra').get_by_text('Literal JSON source').count()==1
+ page.locator('#inspectTabs').get_by_text('Elements',exact=True).click();assert page.locator('.inspect-toolbar').is_visible() and page.locator('#branchFilter').is_visible() and not page.locator('#snapshotFilter').is_visible()
+ page.locator('#inspectTabs').get_by_text('Diff',exact=True).click();page.locator('#inspectExtra').get_by_text('Compare branches').click();assert page.locator('.diff-add').count()>0 and page.locator('.diff-del').count()>0
+ page.locator('#inspectTabs').get_by_text('Notes',exact=True).click();page.locator('#inspectExtra').get_by_text('☆ Favorite').click();page.wait_for_function("annotations.one?.favorite===true")
+ page.locator('#backResults').click();page.locator('#vaultOpen').click();assert 'python' in page.locator('#utilityBody').inner_text();page.locator('#utilityTabs').get_by_text('Assets',exact=True).click();assert 'file://image' in page.locator('#utilityBody').inner_text();page.locator('#utilityTabs').get_by_text('Stats',exact=True).click();assert '2026-07' in page.locator('#utilityBody').inner_text();page.locator('#utilityTabs').get_by_text('Graph',exact=True).click();assert page.locator('#utilityBody svg').count()==1;page.locator('#utilityClose').click()
+ page.locator('#search').fill('needle');page.locator('#liveSearch').click();page.wait_for_function("document.querySelector('#resultCount').textContent.includes('1 MATCHES')");assert 'Remote match' in page.locator('#list').inner_text();assert 'needle' in page.locator('#list').inner_text();assert page.locator('.original-link').get_attribute('href')=='https://chatgpt.com/c/remote'
+ page.locator('#paletteOpen').click();assert page.locator('#paletteSearch').count()==0;assert page.locator('#paletteItems button').count()==15;page.locator('#paletteItems').get_by_text('Catalog statistics',exact=True).click();assert 'STATS' in page.locator('#utilityTitle').inner_text()
+ assert not errors,errors
+ print('PASS: advanced query, inspector source/diff/notes, vaults, stats, graph, mock account search, original link, command palette')
+ b.close()

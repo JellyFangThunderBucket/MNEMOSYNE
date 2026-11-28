@@ -1,0 +1,12 @@
+const test=require('node:test'),assert=require('node:assert/strict'),M=require('../extension/core.js');
+const msg=(id,role,text)=>({id,author:{role},content:{parts:[text]}});
+const tree={id:'a',title:'Test',current_node:'b',mapping:{root:{id:'root',parent:null,children:['u'],message:null},u:{id:'u',parent:'root',children:['a','b'],message:msg('u','user','question')},a:{id:'a',parent:'u',children:[],message:msg('a','assistant','old answer')},b:{id:'b',parent:'u',children:[],message:msg('b','assistant','new answer')}}};
+test('active path excludes alternate answers',()=>assert.deepEqual(M.messages(tree).map(x=>x.id),['u','b']));
+test('alternate leaf and all branches',()=>{assert.deepEqual(M.messages(tree,false,'a').map(x=>x.id),['u','a']);assert.equal(M.leaves(tree).length,2);assert.equal(M.messages(tree,true).length,3)});
+test('search indexes alternate branches',()=>assert.ok(M.matches(M.summary(tree),'old answer')));
+test('markdown only selected branch',()=>{assert.match(M.markdown(tree),/new answer/);assert.doesNotMatch(M.markdown(tree),/old answer/)});
+test('flat pagination chronological and deduplicated',()=>{const r=M.assembleFlat([{messages:[msg('2','user','two'),msg('3','assistant','three')],page_info:{has_previous_page:true}},{messages:[msg('1','user','one'),msg('2','user','two')],page_info:{has_previous_page:false}}]);assert.deepEqual(r.messages.map(m=>m.id),['1','2','3']);assert.equal(r.page_info.has_previous_page,false)});
+test('incomplete flat rejected',()=>assert.throws(()=>M.assembleFlat([{messages:[],page_info:{has_previous_page:true}}])));
+test('offset and cursor pages',()=>{assert.deepEqual(M.nextPage({items:[1,2],total:4},0).next,{offset:2});assert.equal(M.nextPage({items:[3,4],total:4},2).next,null);assert.deepEqual(M.nextPage({items:[1],cursor:'abc',has_more:true},0).next,{cursor:'abc'});assert.equal(M.nextPage({items:[1],cursor:'abc',has_more:false},0).next,null)});
+test('reject advertised missing pages and invalid lists',()=>{assert.throws(()=>M.nextPage({items:[],total:4},0));assert.throws(()=>M.nextPage({items:[],has_more:true},0));assert.throws(()=>M.nextPage({error:'bad'},0))});
+test('asset metadata and hidden message',()=>{assert.match(M.messageText({content:{parts:[{asset_pointer:'file-service://x'}]},metadata:{attachments:[{name:'photo.png'}]}}),/photo.png/);assert.equal(M.visible({...msg('a','assistant','hidden'),metadata:{is_visually_hidden_from_conversation:true}}),false)});

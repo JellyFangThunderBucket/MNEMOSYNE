@@ -1,0 +1,3 @@
+const test=require('node:test'),assert=require('node:assert/strict'),S=require('../extension/sidebar.js');
+const anchor=(href,innerText)=>({innerText,getAttribute:k=>k==='href'?href:null});
+test('visible sidebar chat links supplement metadata without message requests',()=>{const doc={querySelectorAll:()=>[anchor('/c/pinned-one',"God's Need for Humans"),anchor('/g/g-p-project/c/other','Project chat'),anchor('/c/pinned-one',"God's Need for Humans"),anchor('https://evil.example/c/external','External'),anchor('/settings','Settings'),anchor('/c/no-title','')]};assert.deepEqual(S.discover(doc),[{id:'pinned-one',title:"God's Need for Humans"},{id:'other',title:'Project chat'}]);});

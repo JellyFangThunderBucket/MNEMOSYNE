@@ -11,9 +11,9 @@ Installation
 
 Install the extension ZIP through Orion. 
 
-Sign into ChatGPT.
+sign into chatgpt
 
-Experimental. Unofficial. 
+this is an experiment, and it is very much unofficial
 
 Uses undocumented endpoints. 
 

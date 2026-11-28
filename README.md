@@ -5,7 +5,10 @@ I kept forgetting to get the confirmation email from OpenAI to export my convers
 
 What it does
 
-Exports, searches, organizes and visualizes your conversations. Everything stays local.
+it’s a beefed up search engine for all of your ChatGPT conversations.
+
+It has a graph. 
+
 
 Installation
 

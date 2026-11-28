@@ -12,6 +12,8 @@ It has a graph.
 
 Installation
 
+[Download MNEMOSYNE](https://github.com/JellyFangThunderBucket/MNEMOSYNE/releases/download/V1.0.0/MNEMOSYNE.zip)
+
 Install the extension ZIP through Orion. 
 
 sign into chatgpt

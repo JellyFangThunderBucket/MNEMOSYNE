@@ -1,1 +1,31 @@
-{"manifest_version": 3, "name": "MNEMOSYNE \u2014 Personal Archive", "version": "0.5.5", "description": "Read-only local ChatGPT conversation archive with resumable synchronization.", "permissions": ["tabs", "unlimitedStorage"], "host_permissions": ["https://chatgpt.com/*"], "background": {"service_worker": "background.js"}, "action": {"default_title": "Open MNEMOSYNE"}, "content_scripts": [{"matches": ["https://chatgpt.com/*"], "js": ["sidebar.js", "bridge.js"], "run_at": "document_idle"}]}
+{
+  "manifest_version": 3,
+  "name": "MNEMOSYNE \u2014 Personal Archive",
+  "version": "1.0.0",
+  "description": "Read-only local ChatGPT conversation archive with resumable synchronization.",
+  "permissions": [
+    "tabs",
+    "unlimitedStorage"
+  ],
+  "host_permissions": [
+    "https://chatgpt.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Open MNEMOSYNE"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://chatgpt.com/*"
+      ],
+      "js": [
+        "sidebar.js",
+        "bridge.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}

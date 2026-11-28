@@ -5,7 +5,7 @@ ext = root / 'extension'
 version = json.loads((ext / 'manifest.json').read_text())['version']
 out = root / 'dist'
 out.mkdir(exist_ok=True)
-zpath = out / f'mnemosyne-{version}-extension.zip'
+zpath = out / 'MNEMOSYNE.zip'
 with zipfile.ZipFile(zpath, 'w', zipfile.ZIP_DEFLATED) as z:
     for p in sorted(ext.iterdir()):
         if p.is_file():

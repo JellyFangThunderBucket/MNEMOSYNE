@@ -1,27 +1,11 @@
 # MNEMOSYNE
 
-I kept forgetting to get the confirmation email from OpenAI to export my conversations in ChatGPT, and it got annoying, so this is my solution to that problem for myself
+**Search, browse, and export your ChatGPT conversations in Orion.** Save conversations to a local archive, inspect their messages and code, and explore shared topics in the interactive ATLAS graph.
 
+## Install
 
-What it does
+**[Download the Orion extension ZIP](https://github.com/JellyFangThunderBucket/MNEMOSYNE/releases/download/V1.0.0/MNEMOSYNE.zip)** · Experimental prerelease.
 
-it’s a beefed up search engine for all of your ChatGPT conversations.
+Install the ZIP through Orion’s extension installer. Keep a signed-in ChatGPT tab open for live search and retrieval. Saved conversations can be searched locally.
 
-It has a graph. 
-
-
-Installation
-
-[Download MNEMOSYNE](https://github.com/JellyFangThunderBucket/MNEMOSYNE/releases/download/V1.0.0/MNEMOSYNE.zip)
-
-Install the extension ZIP through Orion. 
-
-sign into chatgpt
-
-this is an experiment, and it is very much unofficial
-
-Uses undocumented endpoints. 
-
-im sure it’ll break.
-
-Enjoy.
+MNEMOSYNE is unofficial and live access depends on undocumented ChatGPT interfaces that can change. [Privacy and local storage](PRIVACY.md)
